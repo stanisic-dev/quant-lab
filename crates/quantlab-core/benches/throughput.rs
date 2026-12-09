@@ -21,7 +21,15 @@ fn synth(n_sym: u32, n_bars: i64) -> (Vec<Event>, Vec<Target>) {
             let h = o.max(c) * (1.0 + 0.003 * rnd().abs());
             let l = o.min(c) * (1.0 - 0.003 * rnd().abs());
             px[s as usize] = c;
-            ev.push(Event::Bar(Bar { ts: i * 60_000, sym: s, open: o, high: h, low: l, close: c, volume: 1e6 }));
+            ev.push(Event::Bar(Bar {
+                ts: i * 60_000,
+                sym: s,
+                open: o,
+                high: h,
+                low: l,
+                close: c,
+                volume: 1e6,
+            }));
             if i % 10 == 9 {
                 let t = if rnd() > 0.0 { 0.1 } else { -0.1 };
                 tg.push(Target {

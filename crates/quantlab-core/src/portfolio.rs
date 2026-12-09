@@ -99,9 +99,15 @@ impl Portfolio {
     pub fn touch(&mut self, sym: usize, high: f64, low: f64) {
         if let Some(t) = self.positions[sym].open.as_mut() {
             let (fav, adv) = if t.side > 0 {
-                ((high - t.entry_price) / t.entry_price, (t.entry_price - low) / t.entry_price)
+                (
+                    (high - t.entry_price) / t.entry_price,
+                    (t.entry_price - low) / t.entry_price,
+                )
             } else {
-                ((t.entry_price - low) / t.entry_price, (high - t.entry_price) / t.entry_price)
+                (
+                    (t.entry_price - low) / t.entry_price,
+                    (high - t.entry_price) / t.entry_price,
+                )
             };
             if fav > t.mfe {
                 t.mfe = fav;
@@ -152,7 +158,10 @@ impl Portfolio {
             let full = qty.abs() >= p.qty.abs();
             let close_qty = if full { p.qty.abs() } else { qty.abs() };
             let close_fee = fee * (close_qty / qty.abs());
-            let t = p.open.as_mut().expect("open position without a trade record");
+            let t = p
+                .open
+                .as_mut()
+                .expect("open position without a trade record");
             let portion = close_qty / t.qty;
             let entry_fees = t.fees * portion;
             let funding = t.funding * portion;
@@ -214,7 +223,10 @@ impl Portfolio {
                 p.qty = remaining;
                 opened_fresh = true;
             } else {
-                let t = p.open.as_mut().expect("open position without a trade record");
+                let t = p
+                    .open
+                    .as_mut()
+                    .expect("open position without a trade record");
                 let add = remaining.abs();
                 let new_qty = t.qty + add;
                 t.entry_price = (t.entry_price * t.qty + price * add) / new_qty;

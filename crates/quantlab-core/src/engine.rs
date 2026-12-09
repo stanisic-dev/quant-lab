@@ -67,8 +67,16 @@ impl Engine {
             reason,
         });
         self.out.fees_paid += fee;
-        self.pf
-            .apply_fill(ts, sym, qty, px, fee, reason, protection, &mut self.out.trades);
+        self.pf.apply_fill(
+            ts,
+            sym,
+            qty,
+            px,
+            fee,
+            reason,
+            protection,
+            &mut self.out.trades,
+        );
     }
 
     fn record(&mut self, ts: i64) {
@@ -158,7 +166,15 @@ impl Engine {
                     let crossed_open = if s > 0.0 { b.open <= l } else { b.open >= l };
                     let through = if s > 0.0 { b.low < l } else { b.high > l };
                     if crossed_open {
-                        self.fill(b.ts, sym, o.qty, b.open, c.taker_bps, FillReason::Limit, prot);
+                        self.fill(
+                            b.ts,
+                            sym,
+                            o.qty,
+                            b.open,
+                            c.taker_bps,
+                            FillReason::Limit,
+                            prot,
+                        );
                     } else if through {
                         self.fill(b.ts, sym, o.qty, l, c.maker_bps, FillReason::Limit, prot);
                     } else {
@@ -198,7 +214,11 @@ impl Engine {
             }
         };
         if let Some((px, reason)) = exit {
-            let bps = if reason == FillReason::Stop { c.taker_bps } else { c.maker_bps };
+            let bps = if reason == FillReason::Stop {
+                c.taker_bps
+            } else {
+                c.maker_bps
+            };
             self.pf.positions[sym].pending = None;
             self.fill(b.ts, sym, q, px, bps, reason, (None, None));
         }
@@ -231,19 +251,27 @@ impl Engine {
             let slip = c.slippage_bps / 1e4;
             let exit = if p.qty > 0.0 {
                 match (p.stop, p.take_profit) {
-                    (Some(s), _) if t.price <= s => Some((t.price * (1.0 - slip), FillReason::Stop)),
+                    (Some(s), _) if t.price <= s => {
+                        Some((t.price * (1.0 - slip), FillReason::Stop))
+                    }
                     (_, Some(tp)) if t.price > tp => Some((tp, FillReason::TakeProfit)),
                     _ => None,
                 }
             } else {
                 match (p.stop, p.take_profit) {
-                    (Some(s), _) if t.price >= s => Some((t.price * (1.0 + slip), FillReason::Stop)),
+                    (Some(s), _) if t.price >= s => {
+                        Some((t.price * (1.0 + slip), FillReason::Stop))
+                    }
                     (_, Some(tp)) if t.price < tp => Some((tp, FillReason::TakeProfit)),
                     _ => None,
                 }
             };
             if let Some((px, reason)) = exit {
-                let bps = if reason == FillReason::Stop { c.taker_bps } else { c.maker_bps };
+                let bps = if reason == FillReason::Stop {
+                    c.taker_bps
+                } else {
+                    c.maker_bps
+                };
                 self.pf.positions[sym].pending = None;
                 self.fill(t.ts, sym, q, px, bps, reason, (None, None));
             }

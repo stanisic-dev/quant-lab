@@ -79,7 +79,11 @@ pub fn summary(
         let m = mean(&r);
         let sd = std(&r);
         s.volatility = sd * periods_per_year.sqrt();
-        s.sharpe = if sd > 0.0 { m / sd * periods_per_year.sqrt() } else { 0.0 };
+        s.sharpe = if sd > 0.0 {
+            m / sd * periods_per_year.sqrt()
+        } else {
+            0.0
+        };
         let downside: f64 = r.iter().map(|v| v.min(0.0).powi(2)).sum::<f64>() / r.len() as f64;
         s.sortino = if downside > 0.0 {
             m / downside.sqrt() * periods_per_year.sqrt()
@@ -98,8 +102,16 @@ pub fn summary(
     if !trades.is_empty() {
         let wins = trades.iter().filter(|t| t.net_pnl > 0.0).count();
         s.win_rate = wins as f64 / trades.len() as f64;
-        let gp: f64 = trades.iter().filter(|t| t.net_pnl > 0.0).map(|t| t.net_pnl).sum();
-        let gl: f64 = trades.iter().filter(|t| t.net_pnl < 0.0).map(|t| -t.net_pnl).sum();
+        let gp: f64 = trades
+            .iter()
+            .filter(|t| t.net_pnl > 0.0)
+            .map(|t| t.net_pnl)
+            .sum();
+        let gl: f64 = trades
+            .iter()
+            .filter(|t| t.net_pnl < 0.0)
+            .map(|t| -t.net_pnl)
+            .sum();
         s.profit_factor = if gl > 0.0 { gp / gl } else { f64::INFINITY };
         let rs: Vec<f64> = trades
             .iter()
