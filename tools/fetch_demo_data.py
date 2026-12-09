@@ -12,8 +12,18 @@ from pathlib import Path
 from quantlab.data import binance
 
 OUT = Path(__file__).resolve().parents[1] / "examples" / "data"
-UNIVERSE = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT", "DOGEUSDT", "LTCUSDT",
-            "LINKUSDT", "TRXUSDT"]
+UNIVERSE = [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "SOLUSDT",
+    "DOGEUSDT",
+    "LTCUSDT",
+    "LINKUSDT",
+    "TRXUSDT",
+]
 
 
 def main() -> None:
