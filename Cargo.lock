@@ -558,7 +558,7 @@ dependencies = [
 
 [[package]]
 name = "quantlab-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "criterion",
  "proptest",
@@ -566,7 +566,7 @@ dependencies = [
 
 [[package]]
 name = "quantlab-py"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "numpy",
  "pyo3",
