@@ -114,6 +114,8 @@ class FoldResult:
     oos_returns: np.ndarray = field(repr=False)
     oos_ts: np.ndarray = field(repr=False)
     n_variants: int = 0
+    oos_result: Result | None = field(default=None, repr=False)
+    variants: list[Variant] = field(default_factory=list, repr=False)
 
 
 def walk_forward(strategy_name: str, grid: dict[str, list[Any]], panel: Panel, folds: list[Fold], *,
@@ -125,9 +127,10 @@ def walk_forward(strategy_name: str, grid: dict[str, list[Any]], panel: Panel, f
         variants = sweep(strategy_name, grid, panel, f.train, costs=costs, workers=workers)
         best = select(variants, metric, min_trades)
         if best is None:
-            out.append(FoldResult(f, None, {}, {}, np.zeros(0), np.zeros(0, np.int64), len(variants)))
+            out.append(FoldResult(f, None, {}, {}, np.zeros(0), np.zeros(0, np.int64), len(variants),
+                                  variants=variants))
             continue
         res = evaluate(strategy_name, best.params, panel, f.test, costs=costs)
         out.append(FoldResult(f, best.params, best.metrics, res.summary(), res.returns, res.equity_ts[1:],
-                              len(variants)))
+                              len(variants), res, variants))
     return out

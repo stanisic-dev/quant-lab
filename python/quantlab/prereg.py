@@ -97,7 +97,8 @@ def _log(path: Path) -> Path:
     return Path(str(path) + ".holdout.log")
 
 
-def open_holdout(panel: Panel, lock_path: Path | str, *, in_sample: Panel | None = None) -> Panel:
+def open_holdout(panel: Panel, lock_path: Path | str, *, in_sample: Panel | None = None,
+                 log_path: Path | str | None = None) -> Panel:
     """Return the holdout part of ``panel`` if — and only if — the lock verifies.
 
     When ``in_sample`` is given, its fingerprint must match the one recorded at lock time, so the
@@ -109,12 +110,12 @@ def open_holdout(panel: Panel, lock_path: Path | str, *, in_sample: Panel | None
     if in_sample is not None and reg.data_fingerprint and fingerprint(in_sample) != reg.data_fingerprint:
         raise PreregistrationError("in-sample data differs from the data fingerprinted at lock time")
     start = int(np.datetime64(reg.holdout_start, "ms").astype(np.int64))
-    log = _log(Path(lock_path))
+    log = Path(log_path) if log_path is not None else _log(Path(lock_path))
     with log.open("a") as f:
         f.write(datetime.now(UTC).isoformat(timespec="seconds") + "\n")
     return panel.between(start, None)
 
 
-def holdout_openings(lock_path: Path | str) -> int:
-    log = _log(Path(lock_path))
+def holdout_openings(lock_path: Path | str, log_path: Path | str | None = None) -> int:
+    log = Path(log_path) if log_path is not None else _log(Path(lock_path))
     return len(log.read_text().splitlines()) if log.exists() else 0
