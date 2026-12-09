@@ -50,14 +50,15 @@ def render(study: dict[str, Any], home: str = "index.html") -> str:
     tpl = resources.files("quantlab.report").joinpath("template.html").read_text(encoding="utf-8")
     data = json.dumps(_clean(study), separators=(",", ":"), allow_nan=False)
     data = data.replace("</", "<\\/")
-    esc = lambda s: str(s).replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")  # noqa: E731
-    return (tpl.replace("__TITLE__", esc(study.get("title", "Backtest")))
-               .replace("__DESC__", esc(study.get("subtitle", "")))
-               .replace("__HOME__", esc(home))
-               .replace("__VERSION__", esc(__version__))
-               .replace("__GENERATED__", esc(study.get("generated_at")
-                                             or datetime.now(UTC).strftime("%Y-%m-%d")))
-               .replace("__DATA__", data))
+    esc = lambda s: str(s).replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
+    return (
+        tpl.replace("__TITLE__", esc(study.get("title", "Backtest")))
+        .replace("__DESC__", esc(study.get("subtitle", "")))
+        .replace("__HOME__", esc(home))
+        .replace("__VERSION__", esc(__version__))
+        .replace("__GENERATED__", esc(study.get("generated_at") or datetime.now(UTC).strftime("%Y-%m-%d")))
+        .replace("__DATA__", data)
+    )
 
 
 def write(study: dict[str, Any], path: Path | str, home: str = "index.html") -> Path:

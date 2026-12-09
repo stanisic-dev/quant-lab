@@ -13,7 +13,6 @@ import platform
 import time
 
 import numpy as np
-
 from quantlab.engine import run_arrays
 
 
@@ -25,16 +24,31 @@ def synth(bars: int, n: int, seed: int = 1) -> tuple[dict, dict]:
     h = np.maximum(o, c) * (1 + np.abs(rng.normal(0, 0.003, (t, n))))
     lo = np.minimum(o, c) * (1 - np.abs(rng.normal(0, 0.003, (t, n))))
     ts = np.repeat(np.arange(t, dtype=np.int64) * 60_000, n)
-    ev = {"kind": np.zeros(t * n, np.int8), "ts": ts, "sym": np.tile(np.arange(n, dtype=np.uint32), t),
-          "a": o.ravel(), "b": h.ravel(), "c": lo.ravel(), "d": c.ravel(), "e": np.full(t * n, 1e6)}
+    ev = {
+        "kind": np.zeros(t * n, np.int8),
+        "ts": ts,
+        "sym": np.tile(np.arange(n, dtype=np.uint32), t),
+        "a": o.ravel(),
+        "b": h.ravel(),
+        "c": lo.ravel(),
+        "d": c.ravel(),
+        "e": np.full(t * n, 1e6),
+    }
     rows = np.arange(9, t, 10)
     m = len(rows) * n
     w = rng.choice([-0.2, 0.0, 0.2], m)
     cl = c[rows].ravel()
     stop = np.where(rng.random(m) < 0.5, cl * (1 - np.sign(w) * 0.02), np.nan)
     stop[w == 0] = np.nan
-    tg = {"ts": np.repeat(rows * 60_000 + 59_999, n).astype(np.int64), "sym": np.tile(np.arange(n, dtype=np.uint32), len(rows)),
-          "target": w, "kind": np.zeros(m, np.int8), "limit": np.full(m, np.nan), "stop": stop, "tp": np.full(m, np.nan)}
+    tg = {
+        "ts": np.repeat(rows * 60_000 + 59_999, n).astype(np.int64),
+        "sym": np.tile(np.arange(n, dtype=np.uint32), len(rows)),
+        "target": w,
+        "kind": np.zeros(m, np.int8),
+        "limit": np.full(m, np.nan),
+        "stop": stop,
+        "tp": np.full(m, np.nan),
+    }
     return ev, tg
 
 

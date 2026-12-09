@@ -33,7 +33,7 @@ def optimal_block_length(x: np.ndarray) -> float:
     band = 2 * np.sqrt(np.log10(n) / n)
     m_hat = 1
     for m in range(1, m_max - kn + 1):
-        if np.all(np.abs(acf[m:m + kn]) < band):
+        if np.all(np.abs(acf[m : m + kn]) < band):
             m_hat = m
             break
     else:
@@ -95,9 +95,11 @@ def bootstrap_ci(
         return Interval(float("nan"), float("nan"), float("nan"), level, float("nan"), float("nan"))
     fn: Callable[[np.ndarray], float]
     if stat == "mean":
+
         def fn(a: np.ndarray) -> float:
             return float(np.mean(a))
     elif stat == "sharpe":
+
         def fn(a: np.ndarray) -> float:
             s = np.std(a, ddof=1)
             return float(np.mean(a) / s) if s > 0 else 0.0
@@ -109,10 +111,7 @@ def bootstrap_ci(
     rng = np.random.default_rng(seed)
     idx = stationary_indices(len(x), b, n_boot, rng)
     est = fn(x)
-    if stat == "mean":
-        boots = x[idx].mean(axis=1)
-    else:
-        boots = np.array([fn(x[i]) for i in idx])
+    boots = x[idx].mean(axis=1) if stat == "mean" else np.array([fn(x[i]) for i in idx])
     a = (1 - level) / 2
     lo, hi = np.quantile(boots, [a, 1 - a])
     centred = boots - est

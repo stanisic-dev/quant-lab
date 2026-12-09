@@ -4,7 +4,10 @@ use quantlab_core::*;
 
 const H: i64 = 3_600_000;
 
-fn path() -> impl Strategy<Value = (Vec<(f64, f64, f64, f64)>, Vec<(usize, f64, Option<f64>)>)> {
+type Bars = Vec<(f64, f64, f64, f64)>;
+type Decisions = Vec<(usize, f64, Option<f64>)>;
+
+fn path() -> impl Strategy<Value = (Bars, Decisions)> {
     (5usize..60)
         .prop_flat_map(|n| {
             (

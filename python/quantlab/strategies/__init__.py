@@ -22,8 +22,16 @@ REGISTRY: dict[str, type] = {
 def make(name: str, **params: float) -> Strategy:
     if name not in REGISTRY:
         raise KeyError(f"unknown strategy {name!r}; known: {', '.join(sorted(REGISTRY))}")
-    return REGISTRY[name](**params)  # type: ignore[no-any-return]
+    return REGISTRY[name](**params)
 
 
-__all__ = ["REGISTRY", "CrossSectionalMomentum", "Decision", "DonchianBreakout", "RsiMeanReversion",
-           "SmaCross", "Strategy", "make"]
+__all__ = [
+    "REGISTRY",
+    "CrossSectionalMomentum",
+    "Decision",
+    "DonchianBreakout",
+    "RsiMeanReversion",
+    "SmaCross",
+    "Strategy",
+    "make",
+]

@@ -17,9 +17,17 @@ from .splits import Fold
 from .strategies import make
 
 
-def evaluate(strategy_name: str, params: dict[str, Any], panel: Panel, rows: tuple[int, int] | None = None, *,
-             costs: Costs | None = None, initial_cash: float = 100_000.0, flatten_at_end: bool = True,
-             backend: str = "rust") -> Result:
+def evaluate(
+    strategy_name: str,
+    params: dict[str, Any],
+    panel: Panel,
+    rows: tuple[int, int] | None = None,
+    *,
+    costs: Costs | None = None,
+    initial_cash: float = 100_000.0,
+    flatten_at_end: bool = True,
+    backend: str = "rust",
+) -> Result:
     """Backtest one variant on rows ``[a, b)`` of ``panel``.
 
     The strategy sees every bar before ``b`` (so indicators are warmed up by real history), but only
@@ -82,8 +90,15 @@ def _one(args: tuple[str, dict[str, Any], tuple[int, int], Costs]) -> Variant:
     return Variant(params, m, res.returns)
 
 
-def sweep(strategy_name: str, grid: dict[str, list[Any]], panel: Panel, rows: tuple[int, int] | None = None, *,
-          costs: Costs | None = None, workers: int | None = None) -> list[Variant]:
+def sweep(
+    strategy_name: str,
+    grid: dict[str, list[Any]],
+    panel: Panel,
+    rows: tuple[int, int] | None = None,
+    *,
+    costs: Costs | None = None,
+    workers: int | None = None,
+) -> list[Variant]:
     """Evaluate every combination of ``grid``. ``workers > 1`` fans out over processes."""
     rows = rows or (0, len(panel))
     costs = costs or Costs()
@@ -99,7 +114,11 @@ def sweep(strategy_name: str, grid: dict[str, list[Any]], panel: Panel, rows: tu
 
 def select(variants: list[Variant], metric: str = "sharpe", min_trades: int = 20) -> Variant | None:
     """The best variant by ``metric`` among those with at least ``min_trades`` trades (first wins ties)."""
-    ok = [v for v in variants if v.metrics.get("trades", 0) >= min_trades and math.isfinite(v.metrics.get(metric, math.nan))]
+    ok = [
+        v
+        for v in variants
+        if v.metrics.get("trades", 0) >= min_trades and math.isfinite(v.metrics.get(metric, math.nan))
+    ]
     if not ok:
         return None
     return max(ok, key=lambda v: v.metrics[metric])
@@ -118,19 +137,39 @@ class FoldResult:
     variants: list[Variant] = field(default_factory=list, repr=False)
 
 
-def walk_forward(strategy_name: str, grid: dict[str, list[Any]], panel: Panel, folds: list[Fold], *,
-                 metric: str = "sharpe", min_trades: int = 20, costs: Costs | None = None,
-                 workers: int | None = None) -> list[FoldResult]:
+def walk_forward(
+    strategy_name: str,
+    grid: dict[str, list[Any]],
+    panel: Panel,
+    folds: list[Fold],
+    *,
+    metric: str = "sharpe",
+    min_trades: int = 20,
+    costs: Costs | None = None,
+    workers: int | None = None,
+) -> list[FoldResult]:
     """For each fold: sweep the grid on the training rows, pick one variant, score it on the test rows."""
     out: list[FoldResult] = []
     for f in folds:
         variants = sweep(strategy_name, grid, panel, f.train, costs=costs, workers=workers)
         best = select(variants, metric, min_trades)
         if best is None:
-            out.append(FoldResult(f, None, {}, {}, np.zeros(0), np.zeros(0, np.int64), len(variants),
-                                  variants=variants))
+            out.append(
+                FoldResult(f, None, {}, {}, np.zeros(0), np.zeros(0, np.int64), len(variants), variants=variants)
+            )
             continue
         res = evaluate(strategy_name, best.params, panel, f.test, costs=costs)
-        out.append(FoldResult(f, best.params, best.metrics, res.summary(), res.returns, res.equity_ts[1:],
-                              len(variants), res, variants))
+        out.append(
+            FoldResult(
+                f,
+                best.params,
+                best.metrics,
+                res.summary(),
+                res.returns,
+                res.equity_ts[1:],
+                len(variants),
+                res,
+                variants,
+            )
+        )
     return out

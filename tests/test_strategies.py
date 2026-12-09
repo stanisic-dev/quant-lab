@@ -4,7 +4,6 @@ import numpy as np
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-
 from quantlab import indicators as ind
 from quantlab.checks import lookahead_check
 from quantlab.strategies import REGISTRY, make
@@ -29,7 +28,7 @@ def test_every_strategy_is_causal(name):
 def test_lookahead_check_catches_a_cheater():
     class Cheat:
         name = "cheat"
-        params: dict = {}
+        params: dict = {}  # noqa: RUF012
 
         def decide(self, panel):
             from quantlab.strategies import Decision
@@ -49,8 +48,12 @@ def test_unknown_strategy():
 @given(st.integers(0, 1000), st.integers(2, 30))
 def test_indicators_are_causal(seed, n):
     p = random_panel(seed, t=120, n=2)
-    for f in (lambda c: ind.sma(c, n), lambda c: ind.rsi(c, n), lambda c: ind.rolling_max(c, n),
-              lambda c: ind.realized_vol(c, n)):
+    for f in (
+        lambda c: ind.sma(c, n),
+        lambda c: ind.rsi(c, n),
+        lambda c: ind.rolling_max(c, n),
+        lambda c: ind.realized_vol(c, n),
+    ):
         full = f(p.close)
         part = f(p.close[:80])
         assert np.allclose(full[:80], part, equal_nan=True)

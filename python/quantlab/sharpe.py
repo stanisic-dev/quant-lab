@@ -50,8 +50,9 @@ def expected_max_sharpe(n_trials: int, sr_variance: float) -> float:
     return math.sqrt(sr_variance) * ((1 - EULER) * a + EULER * b)
 
 
-def deflated_sharpe(returns: np.ndarray, n_trials: int, trial_sharpes: np.ndarray | None = None,
-                    sr_variance: float | None = None) -> dict[str, float]:
+def deflated_sharpe(
+    returns: np.ndarray, n_trials: int, trial_sharpes: np.ndarray | None = None, sr_variance: float | None = None
+) -> dict[str, float]:
     """Deflated Sharpe ratio of the selected variant.
 
     ``trial_sharpes`` are the per-period Sharpe ratios of every variant tried (used for their

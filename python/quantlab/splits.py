@@ -20,12 +20,18 @@ class Fold:
     """Half-open row range scored out of sample."""
 
     def as_dict(self) -> dict[str, int]:
-        return {"fold": self.index, "train_start": self.train[0], "train_stop": self.train[1],
-                "test_start": self.test[0], "test_stop": self.test[1]}
+        return {
+            "fold": self.index,
+            "train_start": self.train[0],
+            "train_stop": self.train[1],
+            "test_start": self.test[0],
+            "test_stop": self.test[1],
+        }
 
 
-def walk_forward(n: int, train: int, test: int, *, step: int | None = None, expanding: bool = True,
-                 embargo: int = 0) -> list[Fold]:
+def walk_forward(
+    n: int, train: int, test: int, *, step: int | None = None, expanding: bool = True, embargo: int = 0
+) -> list[Fold]:
     """Walk-forward folds over ``n`` rows.
 
     Each test window starts ``embargo`` rows after its training window ends, so information that
@@ -69,5 +75,5 @@ def purged_kfold(n: int, k: int, *, horizon: int = 0, embargo: int = 0) -> Itera
 
 def holdout_split(n: int, holdout_frac: float) -> tuple[tuple[int, int], tuple[int, int]]:
     """The last ``holdout_frac`` of the rows, untouched until the pre-registration is locked."""
-    cut = int(round(n * (1 - holdout_frac)))
+    cut = round(n * (1 - holdout_frac))
     return (0, cut), (cut, n)

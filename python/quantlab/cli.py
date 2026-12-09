@@ -50,8 +50,9 @@ def _panel(a: argparse.Namespace) -> Panel:
     elif a.data == "binance":
         if not (symbols and a.start and a.end):
             raise SystemExit("--data binance needs --symbols, --start and --end")
-        p = panel_from_binance(symbols, a.interval, date.fromisoformat(a.start), date.fromisoformat(a.end),
-                               market=a.market)
+        p = panel_from_binance(
+            symbols, a.interval, date.fromisoformat(a.start), date.fromisoformat(a.end), market=a.market
+        )
     else:
         d = Path(a.data)
         files = sorted(d.glob(f"*-{a.interval}.csv.gz"))
@@ -62,7 +63,7 @@ def _panel(a: argparse.Namespace) -> Panel:
             raise SystemExit(f"no *-{a.interval}.csv.gz files in {d}")
         p = Panel.from_frames(frames, INTERVAL_MS[a.interval])
     if a.data != "binance" and (a.start or a.end):
-        ms = lambda s: int(__import__("numpy").datetime64(s, "ms").astype("int64")) if s else None  # noqa: E731
+        ms = lambda s: int(__import__("numpy").datetime64(s, "ms").astype("int64")) if s else None
         p = p.between(ms(a.start), ms(a.end))
     return p
 
@@ -91,8 +92,10 @@ def _finish(st: dict[str, Any], a: argparse.Namespace) -> None:
         Path(a.json).write_text(json.dumps(report.build._clean(st), indent=1))
     m = st["headline"][st["main_block"]]
     verdict = st.get("verdict") or {}
-    print(f"{st['title']}\n  {st['main_label']}: Sharpe {m.get('sharpe', float('nan')):.2f}, "
-          f"trades {m.get('trades')}, max DD {m.get('max_drawdown', float('nan')):.1%}")
+    print(
+        f"{st['title']}\n  {st['main_label']}: Sharpe {m.get('sharpe', float('nan')):.2f}, "
+        f"trades {m.get('trades')}, max DD {m.get('max_drawdown', float('nan')):.1%}"
+    )
     if verdict:
         print(f"  verdict: {verdict['title']}")
     for w in st["warnings"]:
@@ -114,18 +117,38 @@ def cmd_sweep(a: argparse.Namespace) -> None:
         raise SystemExit("give at least one --grid key=v1,v2,...")
     if not a.holdout_start:
         raise SystemExit("--holdout-start is required: a sweep without a holdout only measures luck")
-    st = study.selection(_panel(a), a.strategy, grid, a.holdout_start, costs=_costs(a), cash=a.cash,
-                         metric=a.metric, min_trades=a.min_trades,
-                         prereg_path=Path(a.prereg) if a.prereg else None, workers=a.workers)
+    st = study.selection(
+        _panel(a),
+        a.strategy,
+        grid,
+        a.holdout_start,
+        costs=_costs(a),
+        cash=a.cash,
+        metric=a.metric,
+        min_trades=a.min_trades,
+        prereg_path=Path(a.prereg) if a.prereg else None,
+        workers=a.workers,
+    )
     _finish(st, a)
 
 
 def cmd_walkforward(a: argparse.Namespace) -> None:
     _apply_config(a)
     grid = _pairs(a.grid, True)
-    st = study.walkforward(_panel(a), a.strategy, grid, train=a.train, test=a.test, embargo=a.embargo,
-                           expanding=not a.rolling, costs=_costs(a), cash=a.cash, metric=a.metric,
-                           min_trades=a.min_trades, workers=a.workers)
+    st = study.walkforward(
+        _panel(a),
+        a.strategy,
+        grid,
+        train=a.train,
+        test=a.test,
+        embargo=a.embargo,
+        expanding=not a.rolling,
+        costs=_costs(a),
+        cash=a.cash,
+        metric=a.metric,
+        min_trades=a.min_trades,
+        workers=a.workers,
+    )
     _finish(st, a)
 
 
@@ -161,8 +184,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--param", action="append", help="key=value, repeatable")
     p.set_defaults(fn=cmd_run)
 
-    for name, fn, hlp in (("sweep", cmd_sweep, "sweep a grid in sample, score the pick on a holdout"),
-                          ("walkforward", cmd_walkforward, "repeated selection on walk-forward folds")):
+    for name, fn, hlp in (
+        ("sweep", cmd_sweep, "sweep a grid in sample, score the pick on a holdout"),
+        ("walkforward", cmd_walkforward, "repeated selection on walk-forward folds"),
+    ):
         p = sub.add_parser(name, help=hlp)
         common(p)
         p.add_argument("--grid", action="append", help="key=v1,v2,...; repeatable")

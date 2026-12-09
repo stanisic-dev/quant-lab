@@ -34,7 +34,7 @@ h1{font-size:clamp(22px,3.2vw,34px);line-height:1.2;margin:8px 0 6px}
 .verdict b{display:block;font-size:16px}.verdict span{color:var(--t2);font-size:14px}
 .verdict.bad svg{color:var(--r)}.verdict.ok svg{color:var(--g)}.verdict.warn svg{color:var(--a)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--t2);border:1px solid var(--brd);border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--card)}
+.chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--t2);border:1px solid var(--brd);border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--card)}
 .chip svg{width:14px;height:14px;color:var(--c)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
 .kpi{border:1px solid var(--brd);background:var(--card);border-radius:14px;padding:14px;min-width:0}
@@ -74,7 +74,7 @@ tr:last-child td{border-bottom:0}
 .kv code{font-size:12.5px;word-break:break-all;color:var(--t)}
 footer{color:var(--t3);font-size:13px;margin-top:26px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 footer svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
-@media (max-width:520px){.kpi .v{font-size:19px}.panel h2{font-size:15px}}
+@media (max-width:520px){.kpis{gap:10px}.kpi{padding:12px}.kpi .k{font-size:12px;gap:6px}.kpi .v{font-size:19px}.panel h2{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .draw{stroke-dasharray:4000;stroke-dashoffset:4000;animation:draw 1.4s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -149,13 +149,13 @@ if(S.verdict)h+=`<div class="verdict ${S.verdict.level}">${ic(S.verdict.level===
 h+=`<div class="chips"><span class="chip">${ic("coins")}${esc(S.data.symbols.length>3?S.data.symbols.length+" symbols":S.data.symbols.join(", "))}</span><span class="chip">${ic("clock")}${esc(S.data.interval)} bars</span><span class="chip">${ic("db")}${day(S.data.start)} → ${day(S.data.end)}</span><span class="chip">${ic("target")}${esc(S.strategy.name)}</span><span class="chip">${ic("dice")}${S.n_trials} variant${S.n_trials===1?"":"s"} tried</span></div></section>`;
 const kp=[];
 const add=(icon,k,v,cls,s)=>kp.push(`<div class="kpi"><div class="k">${ic(icon)}${k}</div><div class="v ${cls||""}">${v}</div><div class="s">${s||"&nbsp;"}</div></div>`);
-for(const blk of S.blocks){const m=H[blk.key];if(!m)continue;add(blk.key==="is"?"line":"shield",`Sharpe · ${blk.label}`,num(m.sharpe),sgn(m.sharpe),`CAGR ${pct(m.cagr)}`);}
+for(const blk of S.blocks){const m=H[blk.key];if(!m)continue;add(blk.key==="is"?"line":"shield",`${blk.short||blk.label} Sharpe`,num(m.sharpe),sgn(m.sharpe),fin(m.cagr)?`CAGR ${pct(m.cagr)}`:esc(blk.label));}
 const main=H[S.main_block]||{};
 add("dd","Max drawdown",pct(main.max_drawdown),"neg",S.main_label);
 add("swap","Trades",fin(main.trades)?String(main.trades):"–","",`win rate ${pct(main.win_rate,0)}`);
 if(fin(main.avg_r))add("target","Average R",num(main.avg_r),sgn(main.avg_r),S.main_label);else add("pct","Return",pct(main.total_return),sgn(main.total_return),S.main_label);
 if(S.dsr)add("sigma","Deflated Sharpe",pct(S.dsr.dsr,0),S.dsr.dsr>=0.95?"pos":"neg",`${S.n_trials} trials · PSR ${pct(S.dsr.psr,0)}`);
-else if(fin(S.psr))add("sigma","Probabilistic Sharpe",pct(S.psr,0),S.psr>=0.95?"pos":"",`P(true Sharpe > 0)`);
+else if(fin(S.psr))add("sigma","Prob. Sharpe",pct(S.psr,0),S.psr>=0.95?"pos":"",`P(true Sharpe > 0)`);
 h+=`<div class="kpis">${kp.join("")}</div>`;
 h+=`<section class="panel"><h2>${ic("line")}Equity</h2><p class="note">${esc(S.equity_note||"")}</p><div class="chart" id="c-eq"></div><div class="legend" id="l-eq"></div></section>`;
 h+=`<section class="panel"><h2>${ic("dd")}Drawdown</h2><p class="note">Distance below the running peak of the same curve.</p><div class="chart" id="c-dd"></div></section>`;

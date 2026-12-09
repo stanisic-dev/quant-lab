@@ -31,9 +31,18 @@ from ..panel import Panel
 
 BASE = "https://data.binance.vision/data"
 INTERVAL_MS = {
-    "1m": 60_000, "3m": 180_000, "5m": 300_000, "15m": 900_000, "30m": 1_800_000,
-    "1h": 3_600_000, "2h": 7_200_000, "4h": 14_400_000, "6h": 21_600_000, "8h": 28_800_000,
-    "12h": 43_200_000, "1d": 86_400_000,
+    "1m": 60_000,
+    "3m": 180_000,
+    "5m": 300_000,
+    "15m": 900_000,
+    "30m": 1_800_000,
+    "1h": 3_600_000,
+    "2h": 7_200_000,
+    "4h": 14_400_000,
+    "6h": 21_600_000,
+    "8h": 28_800_000,
+    "12h": 43_200_000,
+    "1d": 86_400_000,
 }
 METRICS_DELAY_MS = 5 * 60_000
 
@@ -143,8 +152,9 @@ def _files(kind: str, market: str, symbol: str, sub: str, start: date, end: date
     return out
 
 
-def klines(symbol: str, interval: str, start: date, end: date, market: str = "spot",
-           offline: bool = False) -> dict[str, np.ndarray]:
+def klines(
+    symbol: str, interval: str, start: date, end: date, market: str = "spot", offline: bool = False
+) -> dict[str, np.ndarray]:
     """OHLCV bars with ``ts`` = open time (ms) and ``available_at`` = close time (ms), deduplicated."""
     rows: list[list[str]] = []
     for blob in _files("klines", market, symbol, interval, start, end, offline):
@@ -177,8 +187,9 @@ def _date_ms(d: date) -> int:
     return int((np.datetime64(d.isoformat()) - np.datetime64("1970-01-01")) / np.timedelta64(1, "ms"))
 
 
-def agg_trades(symbol: str, start: date, end: date, market: str = "spot",
-               offline: bool = False) -> dict[str, np.ndarray]:
+def agg_trades(
+    symbol: str, start: date, end: date, market: str = "spot", offline: bool = False
+) -> dict[str, np.ndarray]:
     """Aggregated trades: ``ts``, ``price``, ``qty``, ``buyer_maker`` (1 = sell aggressor)."""
     ts, px, qty, bm = [], [], [], []
     for blob in _files("aggTrades", market, symbol, "", start, end, offline):
@@ -188,8 +199,12 @@ def agg_trades(symbol: str, start: date, end: date, market: str = "spot",
             qty.append(float(r[2]))
             bm.append(1 if r[6].strip().lower() in ("true", "1") else 0)
     o = np.argsort(np.array(ts, np.int64), kind="stable")
-    out = {"ts": np.array(ts, np.int64)[o], "price": np.array(px)[o], "qty": np.array(qty)[o],
-           "buyer_maker": np.array(bm, np.int8)[o]}
+    out = {
+        "ts": np.array(ts, np.int64)[o],
+        "price": np.array(px)[o],
+        "qty": np.array(qty)[o],
+        "buyer_maker": np.array(bm, np.int8)[o],
+    }
     m = (out["ts"] >= _date_ms(start)) & (out["ts"] < _date_ms(end + timedelta(days=1)))
     out = {k: v[m] for k, v in out.items()}
     out["available_at"] = out["ts"].copy()
@@ -217,14 +232,18 @@ def metrics(symbol: str, day: date, offline: bool = False) -> dict[str, np.ndarr
     if blob is None:
         return {"create_time": np.zeros(0, np.int64), "available_at": np.zeros(0, np.int64)}
     rows = _rows(blob)
-    ct = np.array([int(np.datetime64(r[0].replace(" ", "T")).astype("datetime64[ms]").astype(np.int64))
-                   for r in rows], np.int64)
-    out = {"create_time": ct, "available_at": ct + METRICS_DELAY_MS,
-           "open_interest": np.array([float(r[2] or "nan") for r in rows]),
-           "open_interest_usd": np.array([float(r[3] or "nan") for r in rows]),
-           "top_ls_ratio": np.array([float(r[4] or "nan") for r in rows]),
-           "global_ls_ratio": np.array([float(r[6] or "nan") for r in rows]),
-           "taker_ls_ratio": np.array([float(r[7] or "nan") for r in rows])}
+    ct = np.array(
+        [int(np.datetime64(r[0].replace(" ", "T")).astype("datetime64[ms]").astype(np.int64)) for r in rows], np.int64
+    )
+    out = {
+        "create_time": ct,
+        "available_at": ct + METRICS_DELAY_MS,
+        "open_interest": np.array([float(r[2] or "nan") for r in rows]),
+        "open_interest_usd": np.array([float(r[3] or "nan") for r in rows]),
+        "top_ls_ratio": np.array([float(r[4] or "nan") for r in rows]),
+        "global_ls_ratio": np.array([float(r[6] or "nan") for r in rows]),
+        "taker_ls_ratio": np.array([float(r[7] or "nan") for r in rows]),
+    }
     return out
 
 
@@ -233,7 +252,7 @@ def save_csv(path: Path | str, cols: dict[str, np.ndarray]) -> None:
     path = Path(path)
     opener = gzip.open if path.suffix == ".gz" else open
     keys = list(cols)
-    with opener(path, "wt", newline="") as f:  # type: ignore[operator]
+    with opener(path, "wt", newline="") as f:
         w = csv.writer(f)
         w.writerow(keys)
         for row in zip(*(cols[k].tolist() for k in keys), strict=True):
@@ -243,7 +262,7 @@ def save_csv(path: Path | str, cols: dict[str, np.ndarray]) -> None:
 def load_csv(path: Path | str) -> dict[str, np.ndarray]:
     path = Path(path)
     opener = gzip.open if path.suffix == ".gz" else open
-    with opener(path, "rt", newline="") as f:  # type: ignore[operator]
+    with opener(path, "rt", newline="") as f:
         r = csv.reader(f)
         head = next(r)
         rows = list(r)
@@ -254,8 +273,9 @@ def load_csv(path: Path | str) -> dict[str, np.ndarray]:
     return out
 
 
-def panel_from_binance(symbols: list[str], interval: str, start: date, end: date, market: str = "spot",
-                       offline: bool = False) -> Panel:
+def panel_from_binance(
+    symbols: list[str], interval: str, start: date, end: date, market: str = "spot", offline: bool = False
+) -> Panel:
     frames = {s: klines(s, interval, start, end, market, offline) for s in symbols}
     frames = {s: f for s, f in frames.items() if len(f["ts"])}
     return Panel.from_frames(frames, INTERVAL_MS[interval])

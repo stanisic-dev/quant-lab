@@ -4,7 +4,6 @@ import json
 import re
 
 import numpy as np
-
 from quantlab import report, study
 from quantlab.report.build import _clean, _thin
 
@@ -36,7 +35,11 @@ def test_selection_study_flags_overfitting_on_noise():
 
 
 def test_clean_and_thin():
-    assert _clean({"a": float("nan"), "b": np.int64(3), "c": np.array([1.0, np.inf])}) == {"a": None, "b": 3, "c": [1.0, None]}
+    assert _clean({"a": float("nan"), "b": np.int64(3), "c": np.array([1.0, np.inf])}) == {
+        "a": None,
+        "b": 3,
+        "c": [1.0, None],
+    }
     n = 10_000
     st = {"equity": {"ts": list(range(n)), "value": list(np.linspace(1, 2, n)), "benchmark_label": "x"}}
     st["equity"]["value"][5000] = 0.5

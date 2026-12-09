@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import numpy as np
-
 from quantlab.engine import Costs
 from quantlab.excursions import excursion_summary
 from quantlab.research import evaluate, grid_product, select, sweep, walk_forward

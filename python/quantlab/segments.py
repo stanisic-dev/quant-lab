@@ -46,8 +46,9 @@ def trade_outcomes(res: Result) -> np.ndarray:
     return np.where(np.isfinite(r), r, ret)
 
 
-def regime_labels(panel: Panel, benchmark: str | None = None, sma: int = 200, vol_window: int = 20
-                  ) -> tuple[np.ndarray, np.ndarray]:
+def regime_labels(
+    panel: Panel, benchmark: str | None = None, sma: int = 200, vol_window: int = 20
+) -> tuple[np.ndarray, np.ndarray]:
     """Per bar: market regime of the benchmark (up / down vs its SMA) and the vol tercile of each symbol.
 
     The tercile cut-offs at bar ``t`` come from vol values *before* ``t`` (expanding quantiles), so a
@@ -72,8 +73,9 @@ def regime_labels(panel: Panel, benchmark: str | None = None, sma: int = 200, vo
     return regime, vol
 
 
-def segment_map(res: Result, panel: Panel, *, benchmark: str | None = None, min_n: int = 20,
-                alpha: float = 0.1, n_boot: int = 1000) -> list[SegmentRow]:
+def segment_map(
+    res: Result, panel: Panel, *, benchmark: str | None = None, min_n: int = 20, alpha: float = 0.1, n_boot: int = 1000
+) -> list[SegmentRow]:
     """Segment map over every observed (side, regime, vol) cell plus the per-side totals."""
     t = res.trades
     if len(t["net"]) == 0:
@@ -100,14 +102,27 @@ def segment_map(res: Result, panel: Panel, *, benchmark: str | None = None, min_
         x = x[np.isfinite(x)]
         n = len(x)
         if n < min_n:
-            rows.append(SegmentRow(sd, rg, vl, n, float(np.mean(x)) if n else float("nan"), float("nan"),
-                                   float("nan"), float(np.mean(x > 0)) if n else float("nan"), float("nan"),
-                                   float("nan"), "Collecting data"))
+            rows.append(
+                SegmentRow(
+                    sd,
+                    rg,
+                    vl,
+                    n,
+                    float(np.mean(x)) if n else float("nan"),
+                    float("nan"),
+                    float("nan"),
+                    float(np.mean(x > 0)) if n else float("nan"),
+                    float("nan"),
+                    float("nan"),
+                    "Collecting data",
+                )
+            )
             continue
         ci = bootstrap_ci(x, "mean", block=1.0, n_boot=n_boot)
         p_two = min(1.0, 2 * min(ci.p_value, 1 - ci.p_value + 1 / (n_boot + 1)))
-        rows.append(SegmentRow(sd, rg, vl, n, ci.estimate, ci.low, ci.high, float(np.mean(x > 0)), p_two,
-                               float("nan"), ""))
+        rows.append(
+            SegmentRow(sd, rg, vl, n, ci.estimate, ci.low, ci.high, float(np.mean(x > 0)), p_two, float("nan"), "")
+        )
     q = benjamini_hochberg([r.p_value for r in rows])
     for r, qq in zip(rows, q, strict=True):
         if r.verdict:

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-
 from quantlab import Panel
 
 DAY = 86_400_000

@@ -1,13 +1,17 @@
 from __future__ import annotations
 
 import pytest
-
 from quantlab.prereg import Preregistration, PreregistrationError, holdout_openings, open_holdout, verify
 
 
 def make() -> Preregistration:
-    return Preregistration(title="t", hypothesis="h", strategy="sma_cross", grid={"fast": [10, 20], "slow": [50]},
-                           holdout_start="2020-12-01")
+    return Preregistration(
+        title="t",
+        hypothesis="h",
+        strategy="sma_cross",
+        grid={"fast": [10, 20], "slow": [50]},
+        holdout_start="2020-12-01",
+    )
 
 
 def test_lock_verify_and_open(tmp_path, panel):

@@ -15,7 +15,7 @@ from .base import Decision, hold
 class _Params:
     @property
     def params(self) -> dict[str, Any]:
-        return asdict(self)  # type: ignore[call-overload,no-any-return]
+        return asdict(self)  # type: ignore[call-overload]
 
 
 @dataclass
@@ -78,9 +78,7 @@ class DonchianBreakout(_Params):
                     elif self.allow_short and c[t, j] < lo_e[t, j]:
                         state[j] = -1
                         stops[t, j] = c[t, j] + self.atr_stop * a[t, j]
-                elif state[j] == 1 and c[t, j] < lo[t, j]:
-                    state[j] = 0
-                elif state[j] == -1 and c[t, j] > hi_x[t, j]:
+                elif (state[j] == 1 and c[t, j] < lo[t, j]) or (state[j] == -1 and c[t, j] > hi_x[t, j]):
                     state[j] = 0
                 w[t, j] = state[j] * self.weight / n
         return Decision(w, stops)

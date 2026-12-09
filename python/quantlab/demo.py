@@ -7,8 +7,18 @@ from pathlib import Path
 from .data.binance import INTERVAL_MS, load_csv
 from .panel import Panel
 
-UNIVERSE = ["ADAUSDT", "BNBUSDT", "BTCUSDT", "DOGEUSDT", "ETHUSDT", "LINKUSDT", "LTCUSDT", "SOLUSDT",
-            "TRXUSDT", "XRPUSDT"]
+UNIVERSE = [
+    "ADAUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "DOGEUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "LTCUSDT",
+    "SOLUSDT",
+    "TRXUSDT",
+    "XRPUSDT",
+]
 
 
 def data_dir() -> Path:

@@ -6,7 +6,9 @@
 use numpy::{IntoPyArray, PyReadonlyArray1};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
-use quantlab_core::{run, Bar, ClosedTrade, Config, Costs, Event, FillReason, Funding, OrderKind, Target, Tick};
+use quantlab_core::{
+    run, Bar, ClosedTrade, Config, Costs, Event, FillReason, Funding, OrderKind, Target, Tick,
+};
 
 fn opt(x: f64) -> Option<f64> {
     if x.is_nan() {

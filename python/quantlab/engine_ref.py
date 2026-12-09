@@ -106,8 +106,9 @@ class ReferenceEngine:
         if adv > t.mae:
             t.mae = adv
 
-    def _apply(self, ts: int, sym: int, qty: float, price: float, fee: float, reason: int,
-               stop: float | None, tp: float | None) -> None:
+    def _apply(
+        self, ts: int, sym: int, qty: float, price: float, fee: float, reason: int, stop: float | None, tp: float | None
+    ) -> None:
         self.cash = self.cash - qty * price - fee
         p = self.pos[sym]
         remaining = qty
@@ -127,8 +128,25 @@ class ReferenceEngine:
             fees = entry_fees + close_fee
             net = gross - fees - funding
             r = net / (abs(t.entry_price - t.stop_init) * close_qty) if math.isfinite(t.stop_init) else math.nan
-            self.trades.append((sym, t.side, t.entry_ts, ts, t.entry_price, price, close_qty, gross, fees,
-                                funding, net, r, t.mfe, t.mae, reason))
+            self.trades.append(
+                (
+                    sym,
+                    t.side,
+                    t.entry_ts,
+                    ts,
+                    t.entry_price,
+                    price,
+                    close_qty,
+                    gross,
+                    fees,
+                    funding,
+                    net,
+                    r,
+                    t.mfe,
+                    t.mae,
+                    reason,
+                )
+            )
             if full:
                 remaining = qty + p.qty
                 fee_left = fee - close_fee
@@ -144,8 +162,17 @@ class ReferenceEngine:
                 remaining = 0.0
         if remaining != 0.0:
             if p.qty == 0.0:
-                p.open = _Open(1 if remaining > 0.0 else -1, ts, price, abs(remaining),
-                               stop if stop is not None else math.nan, fee_left, 0.0, 0.0, 0.0)
+                p.open = _Open(
+                    1 if remaining > 0.0 else -1,
+                    ts,
+                    price,
+                    abs(remaining),
+                    stop if stop is not None else math.nan,
+                    fee_left,
+                    0.0,
+                    0.0,
+                    0.0,
+                )
                 p.qty = remaining
                 fresh = True
             else:
@@ -165,8 +192,9 @@ class ReferenceEngine:
             if tp is not None:
                 p.tp = tp
 
-    def _fill(self, ts: int, sym: int, qty: float, px: float, bps: float, reason: int,
-              stop: float | None, tp: float | None) -> None:
+    def _fill(
+        self, ts: int, sym: int, qty: float, px: float, bps: float, reason: int, stop: float | None, tp: float | None
+    ) -> None:
         fee = abs(qty) * px * bps / 1e4
         self.fills.append((ts, sym, qty, px, fee, reason))
         self.fees_paid += fee
@@ -183,8 +211,9 @@ class ReferenceEngine:
         self.equity.append((ts, eq, g / eq if eq != 0.0 else 0.0))
 
     # ---- event handlers ---------------------------------------------------------------------
-    def on_target(self, ts: int, sym: int, target: float, limit: float | None, stop: float | None,
-                  tp: float | None) -> None:
+    def on_target(
+        self, ts: int, sym: int, target: float, limit: float | None, stop: float | None, tp: float | None
+    ) -> None:
         last = self.pos[sym].last
         if not math.isfinite(last) or last <= 0.0:
             return
@@ -333,7 +362,9 @@ def run_reference(ev: dict, tg: dict, **cfg: float) -> ReferenceEngine:
             i += 1
         else:
             eng.on_target(
-                tts[j], tsym[j], ttg[j],
+                tts[j],
+                tsym[j],
+                ttg[j],
                 tlim[j] if tkind[j] == 1 else None,
                 None if math.isnan(tst[j]) else tst[j],
                 None if math.isnan(ttp[j]) else ttp[j],

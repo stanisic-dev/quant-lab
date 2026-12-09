@@ -4,7 +4,6 @@ import numpy as np
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-
 from quantlab.bootstrap import bootstrap_ci, optimal_block_length, stationary_indices
 from quantlab.multiple import benjamini_hochberg, bh_reject
 from quantlab.sharpe import deflated_sharpe, expected_max_sharpe, probabilistic_sharpe
@@ -21,8 +20,13 @@ def test_walk_forward_folds_never_overlap_and_respect_embargo():
     assert rolling[2].train == (200, 500)
 
 
-@given(n=st.integers(20, 500), train=st.integers(5, 200), test=st.integers(1, 100), emb=st.integers(0, 20),
-       expanding=st.booleans())
+@given(
+    n=st.integers(20, 500),
+    train=st.integers(5, 200),
+    test=st.integers(1, 100),
+    emb=st.integers(0, 20),
+    expanding=st.booleans(),
+)
 def test_walk_forward_properties(n, train, test, emb, expanding):
     for f in walk_forward(n, train, test, embargo=emb, expanding=expanding):
         assert 0 <= f.train[0] < f.train[1] <= f.test[0] < f.test[1] <= n

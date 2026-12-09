@@ -97,8 +97,9 @@ def _log(path: Path) -> Path:
     return Path(str(path) + ".holdout.log")
 
 
-def open_holdout(panel: Panel, lock_path: Path | str, *, in_sample: Panel | None = None,
-                 log_path: Path | str | None = None) -> Panel:
+def open_holdout(
+    panel: Panel, lock_path: Path | str, *, in_sample: Panel | None = None, log_path: Path | str | None = None
+) -> Panel:
     """Return the holdout part of ``panel`` if — and only if — the lock verifies.
 
     When ``in_sample`` is given, its fingerprint must match the one recorded at lock time, so the

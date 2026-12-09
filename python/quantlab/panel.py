@@ -49,9 +49,15 @@ class Panel:
         hi = int(self.ts[stop - 1]) + self.interval_ms if stop > 0 else -(2**62)
         fund = {s: f[(f[:, 0] >= lo) & (f[:, 0] < hi)] for s, f in self.funding.items()}
         return Panel(
-            self.symbols, self.ts[start:stop], self.interval_ms,
-            self.open[start:stop], self.high[start:stop], self.low[start:stop],
-            self.close[start:stop], self.volume[start:stop], fund,
+            self.symbols,
+            self.ts[start:stop],
+            self.interval_ms,
+            self.open[start:stop],
+            self.high[start:stop],
+            self.low[start:stop],
+            self.close[start:stop],
+            self.volume[start:stop],
+            fund,
         )
 
     def between(self, start_ms: int | None = None, end_ms: int | None = None) -> Panel:
@@ -71,4 +77,4 @@ class Panel:
             idx = np.searchsorted(grid, np.asarray(frames[s]["ts"], dtype=np.int64))
             for k in mats:
                 mats[k][idx, j] = np.asarray(frames[s][k], dtype=float)
-        return cls(symbols, grid, interval_ms, **mats)
+        return cls(symbols, grid, interval_ms, mats["open"], mats["high"], mats["low"], mats["close"], mats["volume"])

@@ -7,7 +7,6 @@ from datetime import date
 
 import numpy as np
 import pytest
-
 from quantlab.data import binance
 
 
@@ -62,17 +61,22 @@ def test_checksum_mismatch_is_refused(fake_remote):
 def test_futures_header_and_funding(fake_remote):
     d0 = binance._date_ms(date(2024, 3, 1))
     text = "calc_time,funding_interval_hours,last_funding_rate\n" + "\n".join(
-        f"{d0 + i * 28_800_000},8,{0.0001 * (i + 1)}" for i in range(6))
-    fake_remote[f"{binance.BASE}/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-03.zip"] = _zip("f.csv", text)
+        f"{d0 + i * 28_800_000},8,{0.0001 * (i + 1)}" for i in range(6)
+    )
+    fake_remote[f"{binance.BASE}/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-03.zip"] = _zip(
+        "f.csv", text
+    )
     f = binance.funding_rates("BTCUSDT", date(2024, 3, 1), date(2024, 3, 1))
     assert f.shape == (3, 2)
     assert f[0, 1] == pytest.approx(0.0001)
 
 
 def test_metrics_apply_the_t_plus_5_rule(fake_remote):
-    text = ("create_time,symbol,sum_open_interest,sum_open_interest_value,count_toptrader_long_short_ratio,"
-            "sum_toptrader_long_short_ratio,count_long_short_ratio,sum_taker_long_short_vol_ratio\n"
-            "2024-03-01 00:00:00,BTCUSDT,1,2,3,4,5,6\n2024-03-01 00:05:00,BTCUSDT,1,2,3,4,5,6\n")
+    text = (
+        "create_time,symbol,sum_open_interest,sum_open_interest_value,count_toptrader_long_short_ratio,"
+        "sum_toptrader_long_short_ratio,count_long_short_ratio,sum_taker_long_short_vol_ratio\n"
+        "2024-03-01 00:00:00,BTCUSDT,1,2,3,4,5,6\n2024-03-01 00:05:00,BTCUSDT,1,2,3,4,5,6\n"
+    )
     fake_remote[f"{binance.BASE}/futures/um/daily/metrics/BTCUSDT/BTCUSDT-metrics-2024-03-01.zip"] = _zip("m.csv", text)
     m = binance.metrics("BTCUSDT", date(2024, 3, 1))
     assert np.all(m["available_at"] - m["create_time"] == 5 * 60_000)
@@ -81,8 +85,9 @@ def test_metrics_apply_the_t_plus_5_rule(fake_remote):
 
 def test_agg_trades_and_csv_roundtrip(fake_remote, tmp_path):
     d0 = binance._date_ms(date(2024, 5, 1))
-    text = "\n".join(f"{i},{100 + i},{0.5},{i},{i},{d0 + i * 1000},{'True' if i % 2 else 'False'},True"
-                     for i in range(5))
+    text = "\n".join(
+        f"{i},{100 + i},{0.5},{i},{i},{d0 + i * 1000},{'True' if i % 2 else 'False'},True" for i in range(5)
+    )
     fake_remote[f"{binance.BASE}/spot/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2024-05.zip"] = _zip("a.csv", text)
     a = binance.agg_trades("BTCUSDT", date(2024, 5, 1), date(2024, 5, 1))
     assert a["buyer_maker"].tolist() == [0, 1, 0, 1, 0]
