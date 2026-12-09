@@ -1,0 +1,58 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "quantlab"
+description = "Research-grade backtesting: a Rust event engine with honest validation (walk-forward, pre-registration, bootstrap, BH, deflated Sharpe)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Stanišić (stanisic-dev)" }]
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+dynamic = ["version"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Rust",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Office/Business :: Financial :: Investment",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "hypothesis>=6.100", "ruff>=0.6", "mypy>=1.11", "maturin>=1.7,<2"]
+
+[project.scripts]
+quantlab = "quantlab.cli:main"
+
+[project.urls]
+Repository = "https://github.com/stanisic-dev/quant-lab"
+
+[tool.maturin]
+manifest-path = "crates/quantlab-py/Cargo.toml"
+python-source = "python"
+module-name = "quantlab._core"
+features = ["pyo3/extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+warn_unused_ignores = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+files = ["python/quantlab"]
+
+[tool.coverage.run]
+source = ["quantlab"]
+omit = ["*/quantlab/cli.py"]
