@@ -1,0 +1,427 @@
+{
+  "repo": "stanisic-dev/quant-lab",
+  "labels": [
+    {
+      "name": "type:feature",
+      "color": "21d4fd",
+      "description": "New capability"
+    },
+    {
+      "name": "type:bug",
+      "color": "ff5d73",
+      "description": "Something does the wrong thing"
+    },
+    {
+      "name": "type:test",
+      "color": "2ee6a6",
+      "description": "Tests"
+    },
+    {
+      "name": "type:docs",
+      "color": "8a5cff",
+      "description": "Documentation"
+    },
+    {
+      "name": "type:chore",
+      "color": "8aa0b8",
+      "description": "Tooling, CI, release"
+    },
+    {
+      "name": "type:perf",
+      "color": "ffb547",
+      "description": "Speed"
+    },
+    {
+      "name": "area:core",
+      "color": "0e2138",
+      "description": "Rust engine"
+    },
+    {
+      "name": "area:bindings",
+      "color": "0e2138",
+      "description": "pyo3 bindings"
+    },
+    {
+      "name": "area:python",
+      "color": "0e2138",
+      "description": "Python package"
+    },
+    {
+      "name": "area:data",
+      "color": "0e2138",
+      "description": "Data loaders"
+    },
+    {
+      "name": "area:validation",
+      "color": "0e2138",
+      "description": "Statistics and splits"
+    },
+    {
+      "name": "area:research",
+      "color": "0e2138",
+      "description": "Sweeps and studies"
+    },
+    {
+      "name": "area:report",
+      "color": "0e2138",
+      "description": "HTML report"
+    },
+    {
+      "name": "area:cli",
+      "color": "0e2138",
+      "description": "Command line"
+    }
+  ],
+  "milestones": [
+    {
+      "title": "M1 · Engine core",
+      "description": "Release v0.1.0",
+      "state": "closed"
+    },
+    {
+      "title": "M2 · Python bindings and reference engine",
+      "description": "Release v0.2.0",
+      "state": "closed"
+    },
+    {
+      "title": "M3 · Data",
+      "description": "Release v0.3.0",
+      "state": "closed"
+    },
+    {
+      "title": "M4 · Validation",
+      "description": "Release v0.4.0",
+      "state": "closed"
+    },
+    {
+      "title": "M5 · Pre-registration and studies",
+      "description": "Release v0.5.0",
+      "state": "closed"
+    },
+    {
+      "title": "M6 · Reports and CLI",
+      "description": "Release v0.6.0 … v0.9.0",
+      "state": "closed"
+    },
+    {
+      "title": "M7 · Release",
+      "description": "Release v1.0.0",
+      "state": "closed"
+    }
+  ],
+  "issues": [
+    {
+      "number": 1,
+      "title": "Event, order, fill and round-trip types",
+      "milestone": "M1 · Engine core",
+      "labels": [
+        "area:core",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M1 · Engine core. See docs/milestones.md."
+    },
+    {
+      "number": 2,
+      "title": "Event loop with market and limit fills, stops and take-profits",
+      "milestone": "M1 · Engine core",
+      "labels": [
+        "area:core",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M1 · Engine core. See docs/milestones.md."
+    },
+    {
+      "number": 3,
+      "title": "Portfolio accounting: partial closes, flips, funding, excursions",
+      "milestone": "M1 · Engine core",
+      "labels": [
+        "area:core",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M1 · Engine core. See docs/milestones.md."
+    },
+    {
+      "number": 4,
+      "title": "Proptest accounting identities",
+      "milestone": "M1 · Engine core",
+      "labels": [
+        "area:core",
+        "type:test"
+      ],
+      "state": "closed",
+      "body": "Part of M1 · Engine core. See docs/milestones.md."
+    },
+    {
+      "number": 5,
+      "title": "Criterion throughput benchmark",
+      "milestone": "M1 · Engine core",
+      "labels": [
+        "area:core",
+        "type:perf"
+      ],
+      "state": "closed",
+      "body": "Part of M1 · Engine core. See docs/milestones.md."
+    },
+    {
+      "number": 6,
+      "title": "pyo3/maturin bindings with NumPy columns",
+      "milestone": "M2 · Python bindings and reference engine",
+      "labels": [
+        "area:bindings",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M2 · Python bindings and reference engine. See docs/milestones.md."
+    },
+    {
+      "number": 7,
+      "title": "Pure-Python reference engine",
+      "milestone": "M2 · Python bindings and reference engine",
+      "labels": [
+        "area:python",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M2 · Python bindings and reference engine. See docs/milestones.md."
+    },
+    {
+      "number": 8,
+      "title": "Golden tests: identical fills across engines",
+      "milestone": "M2 · Python bindings and reference engine",
+      "labels": [
+        "type:test"
+      ],
+      "state": "closed",
+      "body": "Part of M2 · Python bindings and reference engine. See docs/milestones.md."
+    },
+    {
+      "number": 9,
+      "title": "Cost model ADR and slippage/impact",
+      "milestone": "M2 · Python bindings and reference engine",
+      "labels": [
+        "type:docs"
+      ],
+      "state": "closed",
+      "body": "Part of M2 · Python bindings and reference engine. See docs/milestones.md."
+    },
+    {
+      "number": 10,
+      "title": "data.binance.vision loader with checksums and cache",
+      "milestone": "M3 · Data",
+      "labels": [
+        "area:data",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M3 · Data. See docs/milestones.md."
+    },
+    {
+      "number": 11,
+      "title": "Point-in-time timestamps incl. microsecond files and metrics T+5",
+      "milestone": "M3 · Data",
+      "labels": [
+        "area:data",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M3 · Data. See docs/milestones.md."
+    },
+    {
+      "number": 12,
+      "title": "Committed demo dataset",
+      "milestone": "M3 · Data",
+      "labels": [
+        "area:data",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M3 · Data. See docs/milestones.md."
+    },
+    {
+      "number": 13,
+      "title": "Walk-forward and purged/embargoed splits",
+      "milestone": "M4 · Validation",
+      "labels": [
+        "area:validation",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M4 · Validation. See docs/milestones.md."
+    },
+    {
+      "number": 14,
+      "title": "Stationary bootstrap with automatic block length",
+      "milestone": "M4 · Validation",
+      "labels": [
+        "area:validation",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M4 · Validation. See docs/milestones.md."
+    },
+    {
+      "number": 15,
+      "title": "Benjamini–Hochberg and deflated Sharpe",
+      "milestone": "M4 · Validation",
+      "labels": [
+        "area:validation",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M4 · Validation. See docs/milestones.md."
+    },
+    {
+      "number": 16,
+      "title": "Segment map and MFE/MAE",
+      "milestone": "M4 · Validation",
+      "labels": [
+        "area:validation",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M4 · Validation. See docs/milestones.md."
+    },
+    {
+      "number": 17,
+      "title": "Parameter sweep with multiprocessing",
+      "milestone": "M4 · Validation",
+      "labels": [
+        "area:research",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M4 · Validation. See docs/milestones.md."
+    },
+    {
+      "number": 18,
+      "title": "SHA-256 locked pre-registration and holdout guard",
+      "milestone": "M5 · Pre-registration and studies",
+      "labels": [
+        "area:validation",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M5 · Pre-registration and studies. See docs/milestones.md."
+    },
+    {
+      "number": 19,
+      "title": "Study assembly: single, selection, walk-forward",
+      "milestone": "M5 · Pre-registration and studies",
+      "labels": [
+        "area:research",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M5 · Pre-registration and studies. See docs/milestones.md."
+    },
+    {
+      "number": 20,
+      "title": "Look-ahead check for strategies",
+      "milestone": "M5 · Pre-registration and studies",
+      "labels": [
+        "area:validation",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M5 · Pre-registration and studies. See docs/milestones.md."
+    },
+    {
+      "number": 21,
+      "title": "Self-contained HTML report, light and dark",
+      "milestone": "M6 · Reports and CLI",
+      "labels": [
+        "area:report",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M6 · Reports and CLI. See docs/milestones.md."
+    },
+    {
+      "number": 22,
+      "title": "Overfitting warnings panel",
+      "milestone": "M6 · Reports and CLI",
+      "labels": [
+        "area:report",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M6 · Reports and CLI. See docs/milestones.md."
+    },
+    {
+      "number": 23,
+      "title": "CLI: run, sweep, walkforward, report",
+      "milestone": "M6 · Reports and CLI",
+      "labels": [
+        "area:cli",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M6 · Reports and CLI. See docs/milestones.md."
+    },
+    {
+      "number": 24,
+      "title": "Demo reports and docs page",
+      "milestone": "M6 · Reports and CLI",
+      "labels": [
+        "type:docs"
+      ],
+      "state": "closed",
+      "body": "Part of M6 · Reports and CLI. See docs/milestones.md."
+    },
+    {
+      "number": 25,
+      "title": "Playwright e2e of the reports at six widths",
+      "milestone": "M6 · Reports and CLI",
+      "labels": [
+        "type:test"
+      ],
+      "state": "closed",
+      "body": "Part of M6 · Reports and CLI. See docs/milestones.md."
+    },
+    {
+      "number": 26,
+      "title": "CI matrix",
+      "milestone": "M7 · Release",
+      "labels": [
+        "Rust stable",
+        "Python 3.11–3.13) (`type:chore",
+        "type:feature"
+      ],
+      "state": "closed",
+      "body": "Part of M7 · Release. See docs/milestones.md."
+    },
+    {
+      "number": 27,
+      "title": "Wheels for Linux, macOS, Windows via maturin-action",
+      "milestone": "M7 · Release",
+      "labels": [
+        "type:chore"
+      ],
+      "state": "closed",
+      "body": "Part of M7 · Release. See docs/milestones.md."
+    },
+    {
+      "number": 28,
+      "title": "GitHub Pages deploy of the docs",
+      "milestone": "M7 · Release",
+      "labels": [
+        "type:chore"
+      ],
+      "state": "closed",
+      "body": "Part of M7 · Release. See docs/milestones.md."
+    },
+    {
+      "number": 29,
+      "title": "README, benchmarks, media",
+      "milestone": "M7 · Release",
+      "labels": [
+        "type:docs"
+      ],
+      "state": "closed",
+      "body": "Part of M7 · Release. See docs/milestones.md."
+    }
+  ]
+}
