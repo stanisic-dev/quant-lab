@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>quant-lab · honest backtests</title>
+<meta name="description" content="A Rust event engine with walk-forward, pre-registration, block bootstrap, Benjamini-Hochberg and deflated Sharpe. Three demo reports, one of them a backtest that lies.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2302050b'/%3E%3Cpath d='M6 22l6-7 5 4 9-11' fill='none' stroke='%2321d4fd' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#02050b;--bg2:#0b1626;--card:rgba(14,33,56,.55);--card2:#0e2138;--brd:rgba(120,160,220,.16);--t:#e8f0fb;--t2:#93a6bf;--t3:#62758f;
+--c:#21d4fd;--v:#8a5cff;--g:#2ee6a6;--r:#ff5d73;--a:#ffb547;--grid:rgba(140,170,210,.12);--shadow:0 10px 40px rgba(0,0,0,.35);--tip:#0b1626}
+[data-theme=light]{--bg:#f3f6fb;--bg2:#e8eef7;--card:rgba(255,255,255,.85);--card2:#ffffff;--brd:rgba(20,40,80,.12);--t:#0c1a2c;--t2:#4a5d77;--t3:#7a8aa0;
+--c:#0d8fb8;--v:#6a3fe0;--g:#0f9d6e;--r:#d63a52;--a:#b87400;--grid:rgba(20,40,80,.09);--shadow:0 8px 30px rgba(20,40,80,.10);--tip:#ffffff}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--t);background:var(--bg);
+background-image:radial-gradient(1200px 600px at 10% -10%,rgba(33,212,253,.10),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(138,92,255,.12),transparent 60%);background-attachment:fixed;overflow-x:hidden}
+a{color:var(--c)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px clamp(14px,3vw,28px) 48px}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--t);font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.brand svg{width:30px;height:30px}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--brd);background:var(--card);color:var(--t);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:border-color .2s,transform .2s}
+.btn:hover{border-color:var(--c);transform:translateY(-1px)}.btn:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.btn svg{width:18px;height:18px}
+.hero{border:1px solid var(--brd);background:linear-gradient(135deg,rgba(33,212,253,.08),rgba(138,92,255,.08)),var(--card);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:var(--shadow);margin-bottom:18px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--t2);white-space:nowrap}
+.eyebrow svg{width:16px;height:16px;color:var(--c)}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.2;margin:8px 0 6px}
+.sub{color:var(--t2);margin:0;max-width:880px}
+.verdict{display:flex;gap:14px;align-items:flex-start;margin-top:16px;padding:14px 16px;border-radius:14px;border:1px solid var(--brd);background:var(--card2)}
+.verdict svg{width:28px;height:28px;flex:none}
+.verdict b{display:block;font-size:16px}.verdict span{color:var(--t2);font-size:14px}
+.verdict.bad svg{color:var(--r)}.verdict.ok svg{color:var(--g)}.verdict.warn svg{color:var(--a)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--t2);border:1px solid var(--brd);border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--card)}
+.chip svg{width:14px;height:14px;color:var(--c)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.kpi{border:1px solid var(--brd);background:var(--card);border-radius:14px;padding:14px;min-width:0}
+.kpi .k{display:flex;align-items:center;gap:8px;color:var(--t2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .k svg{width:16px;height:16px;flex:none;color:var(--v)}
+.kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:4px}
+.kpi .s{font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos{color:var(--g)}.neg{color:var(--r)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px}
+.panel{border:1px solid var(--brd);background:var(--card);border-radius:16px;padding:16px clamp(12px,2vw,18px);margin-bottom:18px;box-shadow:var(--shadow);min-width:0}
+.grid2 .panel{margin-bottom:0}.grid2{margin-bottom:18px}
+.panel h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 4px;white-space:nowrap}
+.panel h2 svg{width:20px;height:20px;color:var(--c);flex:none}
+.panel .note{color:var(--t2);font-size:13.5px;margin:0 0 12px}
+.chart{position:relative;width:100%;min-height:200px}
+.chart svg{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--t2);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;pointer-events:none;background:var(--tip);border:1px solid var(--brd);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:var(--shadow);white-space:nowrap;opacity:0;transition:opacity .12s;z-index:5;font-variant-numeric:tabular-nums}
+.warns{display:grid;gap:10px}
+.warn{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--brd);border-radius:12px;padding:12px 14px;background:var(--card2)}
+.warn svg{width:22px;height:22px;flex:none;margin-top:1px}
+.warn.bad svg{color:var(--r)}.warn.warn svg{color:var(--a)}.warn.ok svg{color:var(--g)}
+.warn b{display:block;font-size:14.5px}.warn span{color:var(--t2);font-size:13.5px}
+.tbl{overflow-x:auto;border:1px solid var(--brd);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--brd)}
+th{color:var(--t2);font-weight:600;font-size:12.5px;background:var(--card2);position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.pill svg{width:12px;height:12px}
+.pill.ok{color:var(--g)}.pill.bad{color:var(--r)}.pill.warn{color:var(--a)}.pill.mute{color:var(--t3)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.kv div{border:1px solid var(--brd);border-radius:12px;padding:10px 12px;background:var(--card2);min-width:0}
+.kv small{display:block;color:var(--t2);font-size:12px}
+.kv code{font-size:12.5px;word-break:break-all;color:var(--t)}
+footer{color:var(--t3);font-size:13px;margin-top:26px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+footer svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+@media (max-width:520px){.kpi .v{font-size:19px}.panel h2{font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.draw{stroke-dasharray:4000;stroke-dashoffset:4000;animation:draw 1.4s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:18px 0}
+.card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--t);border:1px solid var(--brd);background:var(--card);border-radius:16px;padding:18px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s;min-width:0}
+.card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--c);outline:none}
+.card h3{margin:2px 0;font-size:18px}.card p{margin:0;color:var(--t2);font-size:14px;flex:1}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+.open{display:inline-flex;align-items:center;gap:6px;color:var(--c);font-weight:600;font-size:14px;white-space:nowrap}
+.open svg{width:16px;height:16px;transition:transform .2s}.card:hover .open svg{transform:translateX(4px)}
+.points{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.point{border:1px solid var(--brd);border-radius:14px;padding:14px;background:var(--card2);min-width:0}
+.point b{display:flex;align-items:center;gap:8px;font-size:14.5px}.point b svg{width:18px;height:18px;color:var(--v);flex:none}
+.point span{display:block;color:var(--t2);font-size:13.5px;margin-top:4px}
+pre{margin:0;overflow-x:auto;background:var(--card2);border:1px solid var(--brd);border-radius:12px;padding:14px;font-size:13px;line-height:1.6}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-logo" viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#21d4fd"/><stop offset="1" stop-color="#8a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="#0e2138"/><path d="M6 22l6-7 5 4 9-11" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="8" r="2.4" fill="#2ee6a6"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3M7 15h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 9l-6 6M9 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-line" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-dd" viewBox="0 0 24 24"><path d="M3 5h18M5 5l4 9 4-5 6 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 20V12M9 20V6M14 20v-9M19 20V3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-scatter" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="17" r="2"/><circle cx="10" cy="11" r="2"/><circle cx="15" cy="14" r="2"/><circle cx="18" cy="6" r="2"/></g><path d="M3 3v18h18" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-steps" viewBox="0 0 24 24"><path d="M3 18h5v-4h5v-4h5V6h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="8" cy="8" r="1.6"/><circle cx="16" cy="16" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="16" cy="8" r="1.6"/><circle cx="8" cy="16" r="1.6"/></g></symbol>
+<symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 5H6l6 7-6 7h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></g><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pct" viewBox="0 0 24 24"><path d="M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3M15 11c3.3 0 6 1.3 6 3s-2.7 3-6 3-6-1.3-6-3 2.7-3 6-3zM9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-3"/></g></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></symbol><symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9l3 3-3 3M12 15h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol></svg>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="index.html" aria-label="quant-lab home"><svg><use href="#i-logo"/></svg>quant-lab</a>
+  <span class="spacer"></span>
+  <a class="btn" href="https://github.com/stanisic-dev/quant-lab"><svg><use href="#i-gh"/></svg>GitHub</a>
+  <button class="btn" id="theme" type="button" aria-label="Toggle colour theme"><svg><use href="#i-sun"/></svg><span>Light</span></button>
+</header>
+<section class="hero"><span class="eyebrow"><svg><use href="#i-flask"/></svg>Research-grade backtesting</span>
+<h1>Most backtests on GitHub lie. These are measured honestly.</h1>
+<p class="sub">quant-lab is a Rust event engine for fills, costs and funding, wrapped in the statistics that keep a result truthful: walk-forward selection, a SHA-256 locked pre-registration before the holdout, stationary block bootstrap intervals, Benjamini–Hochberg across variants, the deflated Sharpe ratio and a segment map. Every report ends with a panel of mechanical reasons not to believe it.</p>
+<div class="chips"><span class="chip"><svg><use href="#i-cpu"/></svg>Rust core · ~10M events/s</span><span class="chip"><svg><use href="#i-check"/></svg>bit-identical to a Python reference</span><span class="chip"><svg><use href="#i-db"/></svg>data.binance.vision, point-in-time</span></div>
+</section>
+<section class="panel"><h2><svg><use href="#i-target"/></svg>Three demo reports</h2><p class="note">Textbook strategies on public data, 5 bps taker fees and 3 bps slippage included. They exist to show the method, not to sell an edge.</p>
+<div class="cards">
+<a class="card" href="reports/sma-overfit.html"><span class="eyebrow"><svg><use href='#i-x'/></svg>The lie</span><h3>How a backtest lies</h3><p>432 moving-average crossovers on hourly BTC. The best one makes a Sharpe of 2.82 in 2024. On 2025, which it never saw: -0.34. The deflated Sharpe (46%) and four warnings said so before the holdout did.</p>
+<div class="row"><span class="pill bad"><svg><use href="#i-x"/></svg>Fails on the holdout</span><span class="open">Open report<svg><use href="#i-arrow"/></svg></span></div></a>
+<a class="card" href="reports/donchian-prereg.html"><span class="eyebrow"><svg><use href='#i-lock'/></svg>The honest version</span><h3>Donchian breakout, pre-registered</h3><p>Grid, selection rule and success criteria locked with SHA-256 before the 2024–2025 holdout was opened once. Holdout Sharpe 0.91 against 1.35 in sample, with every caveat the report could find.</p>
+<div class="row"><span class="pill warn"><svg><use href="#i-alert"/></svg>Positive, not beyond luck</span><span class="open">Open report<svg><use href="#i-arrow"/></svg></span></div></a>
+<a class="card" href="reports/momentum-walkforward.html"><span class="eyebrow"><svg><use href='#i-steps'/></svg>Walk-forward</span><h3>Cross-sectional momentum, walk-forward</h3><p>Weekly-rebalanced top names of ten pairs. Every 120 days the lookback is re-chosen on past data only and traded blind; stitched out-of-sample Sharpe 0.95.</p>
+<div class="row"><span class="pill warn"><svg><use href="#i-alert"/></svg>Positive, interval covers zero</span><span class="open">Open report<svg><use href="#i-arrow"/></svg></span></div></a>
+</div></section>
+<section class="panel"><h2><svg><use href="#i-alert"/></svg>Where backtests usually lie</h2><p class="note">And what quant-lab does about each.</p><div class="points">
+<div class="point"><b><svg><use href="#i-clock"/></svg>Look-ahead</b><span>Orders fill only on events after the decision; strategies are re-run on truncated data to prove they are causal.</span></div>
+<div class="point"><b><svg><use href="#i-pct"/></svg>Missing costs</b><span>Maker/taker fees, adverse slippage, square-root impact and perpetual funding on every fill.</span></div>
+<div class="point"><b><svg><use href="#i-dice"/></svg>Selection bias</b><span>Every variant tried is counted. The deflated Sharpe asks whether the winner beats the luckiest of that many coin flips.</span></div>
+<div class="point"><b><svg><use href="#i-lock"/></svg>Peeking at the holdout</b><span>Plans are locked with SHA-256 before the holdout opens, and every opening is logged.</span></div>
+<div class="point"><b><svg><use href="#i-sigma"/></svg>Intervals that ignore dependence</b><span>Stationary block bootstrap with automatic block length instead of iid assumptions.</span></div>
+<div class="point"><b><svg><use href="#i-grid"/></svg>Judging only the total</b><span>Side × regime × volatility segments, corrected for multiple testing, with small cells left unjudged.</span></div>
+</div></section>
+<section class="panel"><h2><svg><use href="#i-term"/></svg>Quick start</h2><p class="note">Python 3.11+ and a Rust toolchain.</p>
+<pre><code>pip install -e ".[dev]"
+quantlab sweep --strategy sma_cross --grid fast=10,20,50 --grid slow=100,200 \
+  --holdout-start 2025-01-01 -o report.html</code></pre></section>
+<footer><span><svg><use href="#i-flask"/></svg>quant-lab · MIT · Stanišić (stanisic-dev)</span><span><svg><use href="#i-db"/></svg>Data: public dumps from data.binance.vision</span></footer>
+</div>
+<script>
+(function(){const r=document.documentElement;try{const s=localStorage.getItem("ql-theme");if(s)r.dataset.theme=s;}catch(e){}
+const b=document.getElementById("theme");function sync(){const d=r.dataset.theme==="dark";b.querySelector("use").setAttribute("href",d?"#i-sun":"#i-moon");b.querySelector("span").textContent=d?"Light":"Dark";}
+sync();b.addEventListener("click",()=>{r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("ql-theme",r.dataset.theme)}catch(e){}sync();});})();
+</script>
+</body>
+</html>

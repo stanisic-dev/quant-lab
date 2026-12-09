@@ -1,0 +1,41 @@
+{
+  "donchian-prereg": {
+    "title": "Donchian breakout, pre-registered",
+    "verdict": {
+      "level": "warn",
+      "title": "Positive on the holdout, but not distinguishable from selection luck",
+      "detail": "Sharpe 0.91; deflated Sharpe 92% after accounting for every variant tried."
+    },
+    "sharpe": 0.907350262310561,
+    "is_sharpe": 1.3468651416409467,
+    "trades": 110,
+    "n_trials": 16,
+    "dsr": 0.9182204898077513
+  },
+  "sma-overfit": {
+    "title": "How a backtest lies: 432 moving-average crossovers on hourly BTC",
+    "verdict": {
+      "level": "bad",
+      "title": "Fails on the holdout",
+      "detail": "Sharpe -0.34 on data the selection never saw, against 2.82 in sample."
+    },
+    "sharpe": -0.34289471639128055,
+    "is_sharpe": 2.81841312928969,
+    "trades": 53,
+    "n_trials": 432,
+    "dsr": 0.4592909036374544
+  },
+  "momentum-walkforward": {
+    "title": "Cross-sectional momentum, walk-forward",
+    "verdict": {
+      "level": "warn",
+      "title": "Positive on the stitched out-of-sample windows, but the interval includes zero",
+      "detail": "Sharpe 0.95; the 95% bootstrap interval of the mean return still covers zero."
+    },
+    "sharpe": 0.9538401919400725,
+    "is_sharpe": 1.3874138669907286,
+    "trades": 234,
+    "n_trials": 20,
+    "dsr": null
+  }
+}
