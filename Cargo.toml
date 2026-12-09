@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["crates/quantlab-core", "crates/quantlab-py"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+authors = ["Stanišić (stanisic-dev)"]
+repository = "https://github.com/stanisic-dev/quant-lab"
+rust-version = "1.80"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
