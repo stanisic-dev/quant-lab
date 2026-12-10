@@ -64,6 +64,8 @@ jobs:
           ver="${GITHUB_REF_NAME#v}"
           awk -v v="$ver" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
           cat notes.md
+      - name: SHA256SUMS
+        run: cd dist && sha256sum * | tee SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
           body_path: notes.md
