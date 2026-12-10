@@ -36,7 +36,7 @@ h1{font-size:clamp(22px,3.2vw,34px);line-height:1.2;margin:8px 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--t2);border:1px solid var(--brd);border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--card)}
 .chip svg{width:14px;height:14px;color:var(--c)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:18px 0}
 .kpi{border:1px solid var(--brd);background:var(--card);border-radius:14px;padding:14px;min-width:0}
 .kpi .k{display:flex;align-items:center;gap:8px;color:var(--t2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .k svg{width:16px;height:16px;flex:none;color:var(--v)}
@@ -227,7 +227,9 @@ hover(f,xs,i=>`<b>Fold ${i+1}</b><br>IS ${num(F[i].is_sharpe)} · OOS ${num(F[i]
 
 function drawAll(){equity();drawdown();histogram("c-r",S.r_values||[],x=>x>=0?css("--g"):css("--r"),[{x:0,color:"--t3",dash:true}],x=>(Math.abs(x)<10?x.toFixed(1):x.toFixed(0))+(S.r_unit||"R"),"trades");scatter();sweepChart();folds();}
 drawAll();
-let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(drawAll,120);}).observe(app);
+// ResizeObserver also fires once right after observe(); only a real width change
+// may redraw, otherwise the first redraw wipes a tooltip the reader is already using.
+let rt,lw=app.clientWidth;new ResizeObserver(()=>{if(app.clientWidth===lw)return;lw=app.clientWidth;clearTimeout(rt);rt=setTimeout(drawAll,120);}).observe(app);
 })();
 </script>
 </body>
