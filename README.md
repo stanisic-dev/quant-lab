@@ -1,12 +1,32 @@
+<!-- quant-lab · README styled per stanisic-dev README-STYLE.md -->
+<p align="center">
+  <a href="https://stanisic-dev.github.io/quant-lab/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/banner-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/media/banner-light.png">
+      <img alt="quant-lab — Backtesting that refuses to lie" src="docs/media/banner-dark.png" width="100%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev/quant-lab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/stanisic-dev/quant-lab/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
+  <a href="https://github.com/stanisic-dev/quant-lab/releases"><img alt="Release" src="https://img.shields.io/github/v/release/stanisic-dev/quant-lab?style=flat-square&color=ff8a3d"></a>
+  <a href="https://github.com/stanisic-dev/quant-lab"><img alt="Rust" src="https://img.shields.io/badge/language-Rust-b7410e?style=flat-square&logo=rust&logoColor=white"></a>
+  <a href="https://stanisic-dev.github.io/quant-lab/"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-ff5a1f?style=flat-square&logo=googlechrome&logoColor=white"></a>
+  <a href="https://github.com/stanisic-dev/quant-lab"><img alt="Python" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue?style=flat-square"></a>
+</p>
+
 # quant-lab
 
-[![CI](https://github.com/stanisic-dev/quant-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/stanisic-dev/quant-lab/actions/workflows/ci.yml)
-[![Pages](https://github.com/stanisic-dev/quant-lab/actions/workflows/pages.yml/badge.svg)](https://stanisic-dev.github.io/quant-lab/)
-![Rust](https://img.shields.io/badge/rust-stable-orange)
-![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+**Backtesting that refuses to lie**
 
 A backtesting lab built to show when a result is **not** real. It has an event-driven engine in Rust and a Python layer for research. The Python side covers walk-forward selection, a SHA-256 pre-registration lock, a stationary bootstrap, Benjamini–Hochberg, the deflated Sharpe ratio and a segment map. Output is a self-contained HTML report.
+
+<p align="center">
+  <a href="https://stanisic-dev.github.io/quant-lab/"><img alt="Open the live demo" src="https://img.shields.io/badge/%E2%96%B6%20%20Live%20demo-stanisic--dev.github.io%2Fquant--lab-ff5a1f?style=for-the-badge"></a>
+</p>
 
 ![A 432-variant sweep that wins in sample and fails on the holdout](docs/media/hero.gif)
 
@@ -105,6 +125,38 @@ I measured these on a shared, busy Linux server, so treat them as a lower bound.
 - Browser: Playwright opens every report at 360, 390, 768, 1024, 1440 and 1920 px in both themes. It fails on console errors, failed requests, horizontal scroll or clipped text.
 - `make verify` runs everything CI runs: fmt, clippy, ruff, mypy, all tests, rebuilding the docs (checked for an identical diff) and the browser suite.
 
+## Project structure
+
+```text
+Cargo.lock
+Cargo.toml
+bench/bench.py
+crates/quantlab-core/
+crates/quantlab-py/
+e2e/package-lock.json
+e2e/package.json
+e2e/playwright.config.js
+e2e/tests/
+examples/data/
+examples/prereg/
+pyproject.toml
+python/quantlab/
+rust-toolchain.toml
+tests/__init__.py
+tests/conftest.py
+tests/test_cli.py
+tests/test_data.py
+tests/test_golden.py
+tests/test_prereg.py
+tests/test_report.py
+tests/test_research.py
+tests/test_stats.py
+tests/test_strategies.py
+tools/build_docs.py
+tools/fetch_demo_data.py
+docs/            the browser demo, served by GitHub Pages
+```
+
 ## Limits
 
 - The demo universe is ten large spot pairs chosen today. It has survivorship bias, and the reports say so. Use your own point-in-time universe for real work.
@@ -118,3 +170,13 @@ I measured these on a shared, busy Linux server, so treat them as a lower bound.
 [CHANGELOG](CHANGELOG.md) · [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · [ROADMAP](docs/ROADMAP.md) · [milestones](docs/milestones.md)
 
 MIT © Stanišić (stanisic-dev) — stanisic.dev@gmail.com
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests are welcome. Please keep changes small and run the tests before opening a PR; a bug report with a failing input is the most useful thing you can send me.
+
+---
+
+<p align="center">
+  <a href="https://github.com/stanisic-dev"><img alt="stanisic-dev" src="docs/media/banner-mark.svg" width="28" height="28"></a><br>
+  <sub>Part of the <a href="https://github.com/stanisic-dev"><b>stanisic-dev</b></a> portfolio · built by Stanišić in Belgrade · <a href="mailto:stanisic.dev@gmail.com">stanisic.dev@gmail.com</a></sub>
+</p>
