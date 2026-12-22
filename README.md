@@ -34,14 +34,14 @@ A backtesting lab built to show when a result is **not** real. It has an event-d
 
 ## Why I built it
 
-I do trading research at Formion. Most strategy ideas I test die out of sample. The dangerous ones are those that look excellent first. A few habits kept me from fooling myself:
+Most strategy ideas die out of sample. The dangerous ones are those that look excellent first. A few habits kept me from fooling myself in my own trading research:
 
 - Choose only on past data.
 - Lock the plan before opening the holdout.
 - Count every variant tried.
 - Report results per segment, not just the pooled total.
 
-quant-lab packages those habits as a small open tool with generic example strategies. It contains none of the research itself: no strategies, parameters or data from that work.
+quant-lab packages those habits as a small open tool with generic example strategies. It ships no strategies, parameters or data of mine.
 
 The rule is simple: every report shows the headline number and every reason not to trust it, side by side.
 
